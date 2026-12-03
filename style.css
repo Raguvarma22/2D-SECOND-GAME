@@ -173,3 +173,14 @@ kbd {
     margin-top: 14px;
   }
 }
+
+@media (forced-colors: active) {
+  .game-frame,
+  kbd {
+    border: 1px solid CanvasText;
+  }
+
+  canvas:focus-visible {
+    outline: 3px solid Highlight;
+  }
+}
