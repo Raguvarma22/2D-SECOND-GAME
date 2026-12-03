@@ -175,6 +175,7 @@
   ];
 
   const SAVE_KEY = "umbra-save-v1";
+  const EDITOR_SAVE_KEY = "eclipse-editor-draft-v1";
   const SWAP_PAR = [1, 1, 1, 2, 1, 2, 1, 2, 2, 3];
 
   function defaultSaveData() {
@@ -225,6 +226,49 @@
       window.localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
     } catch (error) {
       console.warn("Unable to save ECLIPSE progress to localStorage.", error);
+    }
+  }
+
+  function readEditorDraft() {
+    try {
+      const raw = window.localStorage.getItem(EDITOR_SAVE_KEY);
+      if (!raw) return null;
+      const draft = JSON.parse(raw);
+      const gridIsValid = Array.isArray(draft.grid)
+        && draft.grid.length === ROWS
+        && draft.grid.every((row) =>
+          Array.isArray(row)
+          && row.length === COLS
+          && row.every((tile) => Number.isInteger(tile) && tile >= Tile.EMPTY && tile <= Tile.DOOR)
+        );
+      const spawnIsValid = (spawn) => spawn
+        && Number.isFinite(spawn.x)
+        && Number.isFinite(spawn.y)
+        && spawn.x >= 0
+        && spawn.x + 24 <= COLS * TILE
+        && spawn.y >= 0
+        && spawn.y + 30 <= ROWS * TILE;
+      if (!gridIsValid || !spawnIsValid(draft.player) || !spawnIsValid(draft.shadow)) return null;
+      return {
+        grid: draft.grid.map((row) => row.slice()),
+        player: { ...draft.player },
+        shadow: { ...draft.shadow }
+      };
+    } catch (error) {
+      console.warn("Unable to read the ECLIPSE editor draft.", error);
+      return null;
+    }
+  }
+
+  function writeEditorDraft() {
+    try {
+      window.localStorage.setItem(EDITOR_SAVE_KEY, JSON.stringify({
+        grid: editorGrid,
+        player: editorSpawn.player,
+        shadow: editorSpawn.shadow
+      }));
+    } catch (error) {
+      console.warn("Unable to save the ECLIPSE editor draft.", error);
     }
   }
 
@@ -481,11 +525,14 @@
     editorTestMode = false;
     platforms = [];
     doorOpen = false;
-    editorGrid = makeGrid();
-    editorSpawn = {
-      player: { x: 64, y: 410 },
-      shadow: { x: 640, y: 410 }
-    };
+    const savedDraft = readEditorDraft();
+    editorGrid = savedDraft ? savedDraft.grid : makeGrid();
+    editorSpawn = savedDraft
+      ? { player: savedDraft.player, shadow: savedDraft.shadow }
+      : {
+        player: { x: 64, y: 410 },
+        shadow: { x: 640, y: 410 }
+      };
     editorTool = "wall";
     state = State.EDITOR;
   }
@@ -1741,6 +1788,7 @@
       const tool = EDITOR_PALETTE.find((entry) => entry.id === editorTool);
       if (tool) editorGrid[row][column] = tool.tile;
     }
+    writeEditorDraft();
   }
 
   function getTouchControl(point) {
