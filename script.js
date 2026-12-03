@@ -1765,6 +1765,16 @@
     virtualKeys.clear();
     virtualPointers.clear();
   });
+  document.addEventListener("visibilitychange", () => {
+    keys.clear();
+    pressed.clear();
+    virtualKeys.clear();
+    virtualPointers.clear();
+    lastTime = 0;
+    if (document.hidden && state === State.PLAYING && !editorTestMode) {
+      state = State.PAUSED;
+    }
+  });
   canvas.addEventListener("pointerdown", handlePointerDown);
   canvas.addEventListener("pointermove", handlePointerMove);
   canvas.addEventListener("pointerup", handlePointerUp);
