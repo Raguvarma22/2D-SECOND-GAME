@@ -16,6 +16,7 @@
   const SHADOW_SPEED_FACTOR = 0.68;
   const JUMP_SPEED = 500;
   const COYOTE_TIME = 0.1;
+  const JUMP_BUFFER_TIME = 0.12;
   const MAX_DEATHS = 5;
 
   const State = Object.freeze({
@@ -405,6 +406,7 @@
       airSwapAvailable: true,
       anchored: false,
       coyoteTime: 0,
+      jumpBufferTime: 0,
       scaleX: 1,
       scaleY: 1,
       trail: [],
@@ -430,6 +432,7 @@
     player.grounded = true;
     player.airSwapAvailable = true;
     player.coyoteTime = COYOTE_TIME;
+    player.jumpBufferTime = 0;
     player.anchored = false;
     resetEntityVisual(player);
     shadow.x = currentLevel.spawn.shadow.x;
@@ -772,6 +775,8 @@
     player.vy = 0;
     player.grounded = true;
     player.airSwapAvailable = true;
+    player.coyoteTime = COYOTE_TIME;
+    player.jumpBufferTime = 0;
     resetEntityVisual(player);
     shadow.x = currentLevel.spawn.shadow.x;
     shadow.y = currentLevel.spawn.shadow.y;
@@ -909,13 +914,15 @@
     player.coyoteTime = player.grounded
       ? COYOTE_TIME
       : Math.max(0, player.coyoteTime - dt);
-    if (
-      (pressed.has("ArrowUp") || pressed.has("KeyW") || virtualKeys.has("ArrowUp"))
-      && (player.grounded || player.coyoteTime > 0)
-    ) {
+    const jumpPressed = pressed.has("ArrowUp") || pressed.has("KeyW") || virtualKeys.has("ArrowUp");
+    player.jumpBufferTime = jumpPressed
+      ? JUMP_BUFFER_TIME
+      : Math.max(0, player.jumpBufferTime - dt);
+    if (player.jumpBufferTime > 0 && (player.grounded || player.coyoteTime > 0)) {
       player.vy = -JUMP_SPEED;
       player.grounded = false;
       player.coyoteTime = 0;
+      player.jumpBufferTime = 0;
       setSquash(player, 0.8, 1.24);
       setSquash(shadow, 0.86, 1.16);
       playSound("jump");
