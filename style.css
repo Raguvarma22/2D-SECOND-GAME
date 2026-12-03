@@ -93,6 +93,15 @@ canvas {
   user-select: none;
 }
 
+canvas:focus-visible {
+  outline: 3px solid #c9beff;
+  outline-offset: -4px;
+}
+
+.game-frame:focus-within {
+  border-color: rgba(201, 190, 255, 0.62);
+}
+
 .controls {
   gap: 12px;
   margin: 16px 2px 0;
