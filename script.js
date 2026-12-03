@@ -843,6 +843,15 @@
       return;
     }
 
+    if (state === State.MENU) {
+      let nextLevel = selectedLevel;
+      if (pressed.has("ArrowLeft")) nextLevel -= 1;
+      else if (pressed.has("ArrowRight")) nextLevel += 1;
+      else if (pressed.has("ArrowUp")) nextLevel -= 5;
+      else if (pressed.has("ArrowDown")) nextLevel += 5;
+      selectedLevel = Math.max(0, Math.min(saveData.unlockedLevel - 1, nextLevel));
+    }
+
     blockedFlash = Math.max(0, blockedFlash - dt);
 
     if (pressed.has("Enter")) {
