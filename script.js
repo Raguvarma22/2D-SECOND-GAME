@@ -1365,6 +1365,8 @@
       ctx.fillStyle = "#a4f6c6";
       ctx.fillText("ANCHOR ON", chargeX + 106, 17);
     }
+    ctx.fillStyle = "#aeb3c9";
+    ctx.fillText(`RESETS ${String(deaths).padStart(2, "0")}`, chargeX + 198, 17);
     const minutes = Math.floor(levelTimer / 60);
     const seconds = Math.floor(levelTimer % 60);
     const tenths = Math.floor((levelTimer % 1) * 10);
