@@ -676,7 +676,17 @@
         active = [player, shadow, ...crates].some((entity) => entityOnPlate(entity, column, row));
       }
     }
-    doorOpen = active;
+    let occupied = false;
+    if (wasOpen && !active) {
+      for (let row = 0; row < ROWS && !occupied; row += 1) {
+        for (let column = 0; column < COLS && !occupied; column += 1) {
+          if (tileAt(column, row) !== Tile.DOOR) continue;
+          const door = { x: column * TILE, y: row * TILE, width: TILE, height: TILE };
+          occupied = [player, shadow, ...crates].some((entity) => rectsOverlap(entity, door));
+        }
+      }
+    }
+    doorOpen = active || occupied;
     if (wasOpen !== doorOpen && state === State.PLAYING) playSound("switch");
   }
 
