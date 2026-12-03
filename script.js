@@ -415,6 +415,12 @@
     cameraShakeTime = Math.max(cameraShakeTime, duration);
   }
 
+  function vibrateDevice(pattern) {
+    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      navigator.vibrate(pattern);
+    }
+  }
+
   function setSquash(entity, scaleX, scaleY) {
     entity.scaleX = scaleX;
     entity.scaleY = scaleY;
@@ -789,6 +795,7 @@
       blockedFlash = 0.2;
       hitStop = 0.05;
       triggerCameraShake(3, 0.14);
+      vibrateDevice(18);
       playSound("blocked");
       return;
     }
@@ -802,6 +809,7 @@
       blockedFlash = 0.24;
       hitStop = 0.05;
       triggerCameraShake(4, 0.16);
+      vibrateDevice(24);
       playSound("blocked");
       return;
     }
@@ -818,6 +826,7 @@
     swapCount += 1;
     if (airborne) player.airSwapAvailable = false;
     triggerCameraShake(2.5, 0.12);
+    vibrateDevice(12);
     playSound("swap");
   }
 
@@ -825,6 +834,7 @@
     deaths += 1;
     hitStop = 0.05;
     triggerCameraShake(7, 0.22);
+    vibrateDevice([35, 25, 45]);
     playSound("blocked");
     player.x = currentLevel.spawn.player.x;
     player.y = currentLevel.spawn.player.y;
