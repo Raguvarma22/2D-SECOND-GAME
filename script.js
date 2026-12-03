@@ -1616,6 +1616,7 @@
 
   function render() {
     menuTargets = [];
+    announceGameState();
     ctx.save();
     if (cameraShakeTime > 0 && state !== State.MENU && state !== State.EDITOR) {
       const fade = Math.min(1, cameraShakeTime / 0.22);
@@ -1642,6 +1643,29 @@
       if (state === State.PLAYING && touchControlsEnabled) drawTouchControls();
     }
     ctx.restore();
+  }
+
+  let lastAnnouncedState = "";
+
+  function announceGameState() {
+    const status = document.getElementById("game-status");
+    if (!status) return;
+    const announcement = state === State.MENU
+      ? "Eclipse main menu. Choose a level or start the game."
+      : state === State.EDITOR
+        ? "Level editor. Choose a tool and click a tile. Press Escape for the menu."
+        : state === State.PAUSED
+          ? "Game paused."
+          : state === State.LEVEL_COMPLETE
+            ? `Level complete. ${currentLevel.name}.`
+            : state === State.GAME_OVER
+              ? "Level ended. Restart or return to the menu."
+              : `Level ${levelIndex + 1}. ${currentLevel.name}. Playing.`;
+    const stateKey = `${state}:${levelIndex}:${currentLevel.name}`;
+    if (stateKey !== lastAnnouncedState) {
+      status.textContent = announcement;
+      lastAnnouncedState = stateKey;
+    }
   }
 
   function canvasPoint(event) {

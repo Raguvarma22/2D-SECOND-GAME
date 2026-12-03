@@ -98,6 +98,18 @@ canvas:focus-visible {
   outline-offset: -4px;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .game-frame:focus-within {
   border-color: rgba(201, 190, 255, 0.62);
 }
